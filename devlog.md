@@ -26,3 +26,5 @@
 > I added a calculator for two four-bit numbers. It shows how a carry moves from one column to the next. Added tests for the full adder and all 256 input pairs.
 
 > I started the playground with a fixed circuit containing two switches, an XOR gate and a light. The circuit evaluator follows the connections to calculate the output.
+
+> I added controls for placing and deleting parts and connecting wires. Added Undo and Redo for changes to the board. Used AI assistance.
