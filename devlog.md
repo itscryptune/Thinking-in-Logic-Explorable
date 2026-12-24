@@ -10,3 +10,5 @@
 > I made the switch, wire, cell and bulb. Closing the switch completes the path and makes the wire and bulb light up. Use AI assistance for diagrams. 
 
 > I moved the switch lesson into its own file. Added a reset button and saved the lesson state in local storage so the switch keeps its setting after a refresh.
+
+> I added a second switch and two ways to connect them. In series both switches need to be closed. In parallel either one can complete the circuit. Used Ai to debug. 

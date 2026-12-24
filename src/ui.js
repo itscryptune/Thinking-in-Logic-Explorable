@@ -58,4 +58,7 @@ const fig = (body, label, extra = '') =>
   btn('reset', '↺ Reset', 'link') +
   '</div></figure>'
 const note = (t) => '<p class="note" role="status">' + t + '</p>'
-export { section, mount, fig, note }
+const change = (s, k, n = 2) => {
+  if ('AB'.includes(k) && k.length === 1) s.i ^= 1 << (n - 1 - 'AB'.indexOf(k))
+}
+export { section, mount, fig, note, change }
