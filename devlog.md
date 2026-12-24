@@ -14,3 +14,5 @@
 > I added a second switch and two ways to connect them. In series both switches need to be closed. In parallel either one can complete the circuit. Used Ai to debug. 
 
 > I added the AND gate and a truth table that fills in as the different switch combinations are tried. Added unit tests for the AND rule. Used AI assistance.
+
+> I added OR, NOT, XOR and NAND. The gate lessons show how changing the same inputs can give different outputs. Extended the logic tests to cover the new gates.

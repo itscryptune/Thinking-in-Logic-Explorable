@@ -176,6 +176,12 @@ svg g:focus-visible .hit {
   stroke-width: 2.6;
   fill: var(--p);
 }
+.split {
+  display: grid;
+  grid-template-columns: 1fr 210px;
+  align-items: center;
+  gap: 20px;
+}
 .table {
   background: var(--p);
   padding: 6px;

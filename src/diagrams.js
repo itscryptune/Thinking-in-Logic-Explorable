@@ -52,14 +52,22 @@ function lamp(x, y, v, name = 'OUT') {
   )
 }
 function gate(x, y, g) {
-  const shape = '<path d="M-40 -33H7A33 33 0 0 1 7 33H-40Z"/>'
+  let shape =
+    g === 'NOT'
+      ? '<path d="M-40 -32L24 0L-40 32Z"/><circle cx="32" r="8"/>'
+      : g === 'OR' || g === 'XOR'
+        ? '<path d="M-44 -33Q12 -36 40 0Q12 36 -44 33Q-20 0 -44 -33Z"/>' +
+          (g === 'XOR' ? '<path d="M-53 -33Q-29 0 -53 33" fill="none"/>' : '')
+        : g === 'AND'
+          ? '<path d="M-40 -33H7A33 33 0 0 1 7 33H-40Z"/>'
+          : '<rect x="-40" y="-29" width="80" height="58" rx="3"/>'
   return group(
     x,
     y,
     '<g class="device">' +
       shape +
       '</g>' +
-      text(-4, 5, g, '', 15)
+      text(g === 'NOT' ? -14 : -4, 5, g, '', g === 'NOT' ? 12 : 15)
   )
 }
 function contact(x, y, k, v, live) {
@@ -122,4 +130,23 @@ function circuit(i, g, out = op(g, ...bits(i)), label = 'OUT') {
     500
   )
 }
-export { text, path, dot, svg, group, sw, lamp, gate, loop, circuit }
+function compare(i, g, h) {
+  let [a, b] = bits(i)
+  return svg(
+    path('M95 77H175V51H271M175 77V191H271', a) +
+      path('M95 199H218V87H271M218 199V227H271', b) +
+      dot(175, 77, a) +
+      dot(218, 199, b) +
+      sw(56, 77, a) +
+      sw(56, 199, b, 'B') +
+      [g, h]
+        .map((t, j) => {
+          let v = op(t, a, b),
+            y = 69 + j * 140
+          return path('M340 ' + y + 'H444', v) + gate(300, y, t) + lamp(471, y, v, t)
+        })
+        .join(''),
+    282
+  )
+}
+export { text, path, dot, svg, group, sw, lamp, gate, loop, circuit, compare }
