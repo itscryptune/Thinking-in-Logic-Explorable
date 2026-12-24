@@ -190,7 +190,7 @@ let editor = mount(
       }
     }
   },
-  { persist: false }
+  { persist: false, onReset: () => { historyBack = []; forward = [] } }
 )
 function moveNode(n, x, y) {
   n.x = Math.min(473, Math.max(67, x))

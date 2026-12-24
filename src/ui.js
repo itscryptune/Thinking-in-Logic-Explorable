@@ -60,7 +60,10 @@ function mount(el, init, view, action, options = {}) {
     } catch {}
   }
   function run(k, v) {
-    if (k === 'reset') state = structuredClone(init)
+    if (k === 'reset') {
+      state = structuredClone(init)
+      options.onReset?.()
+    }
     else action(state, k, v)
     render()
   }
