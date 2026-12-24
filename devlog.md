@@ -22,3 +22,7 @@
 > I added puzzles where the reader chooses gates to make a circuit behave as expected. The table compares the circuit's output with the expected output for each input. Used AI assistance for puzzle.
 
 > I added a binary counter and a half-adder lesson. XOR gives the sum bit and AND gives the carry bit, so adding 1 and 1 can be shown as 10 in binary.
+
+> I added a calculator for two four-bit numbers. It shows how a carry moves from one column to the next. Added tests for the full adder and all 256 input pairs.
+
+> I started the playground with a fixed circuit containing two switches, an XOR gate and a light. The circuit evaluator follows the connections to calculate the output.

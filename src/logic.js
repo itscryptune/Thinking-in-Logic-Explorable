@@ -1,3 +1,4 @@
+export const gates = ['AND', 'OR', 'NOT', 'XOR', 'NAND']
 export function op(gate, a, b) {
   switch (gate) {
     case 'AND':

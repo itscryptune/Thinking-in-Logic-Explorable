@@ -39,11 +39,11 @@ function section(id, title, copy) {
   el.innerHTML = id ? '<h2>' + title + '</h2><p>' + copy + '</p>' : ''
   return el
 }
-function mount(el, init, view, action) {
+function mount(el, init, view, action, options = {}) {
   let state = structuredClone(init),
     key = 'til-lesson-' + el.id + '-' + el.childElementCount
   try {
-    const saved = JSON.parse(localStorage.getItem(key))
+    const saved = options.persist === false ? null : JSON.parse(localStorage.getItem(key))
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
       state = { ...state, ...saved }
     }
@@ -56,7 +56,7 @@ function mount(el, init, view, action) {
     if (focus)
       box.querySelector('[data-k="' + focus + '"]')?.focus({ preventScroll: true })
     try {
-      localStorage.setItem(key, JSON.stringify(state))
+      if (options.persist !== false) localStorage.setItem(key, JSON.stringify(state))
     } catch {}
   }
   function run(k, v) {

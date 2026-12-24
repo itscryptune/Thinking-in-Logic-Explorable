@@ -135,6 +135,9 @@ figure {
   max-width: 530px;
   margin: auto;
 }
+#s10 .paper {
+  border: 1px solid var(--l);
+}
 svg {
   display: block;
   width: 100%;
