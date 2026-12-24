@@ -6,7 +6,7 @@ import { input, pins } from './board.js'
 let lab = section(
   10,
   'Make your own circuit',
-  'Click a switch to flip it. Click a right pin, then a left pin to wire them. Click a connected left pin to unplug it.'
+  'Click a switch to flip it. Click a right pin, then a left pin to wire them. Click a connected left pin to unplug it. Drag a part by its label or use the arrow keys to move it.'
 )
 const demo = () => [
   { g: 'A', x: 70, y: 80, w: [] },
@@ -35,7 +35,8 @@ function evaluate(nodes, i) {
   return nodes.map((_, j) => get(j))
 }
 let historyBack = [],
-  forward = []
+  forward = [],
+  drag = null
 function record(s) {
   historyBack.push(JSON.stringify(s.nodes))
   if (historyBack.length > 60) historyBack.shift()
@@ -191,3 +192,52 @@ let editor = mount(
   },
   { persist: false }
 )
+function moveNode(n, x, y) {
+  n.x = Math.min(473, Math.max(67, x))
+  n.y = Math.min(1200, Math.max(62, y))
+}
+editor.box.addEventListener('keydown', (e) => {
+  let k = e.target.dataset.k
+  if (k?.startsWith('node') && e.key.startsWith('Arrow')) {
+    e.preventDefault()
+    let s = editor.state(),
+      n = s.nodes[+k.slice(4)]
+    record(s)
+    moveNode(
+      n,
+      n.x + 12 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')),
+      n.y + 12 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))
+    )
+    editor.render()
+  }
+})
+editor.box.onpointerdown = (e) => {
+  let k = e.target.closest('[data-k]')?.dataset.k
+  if (!k?.startsWith('node')) return
+  let s = editor.state(),
+    j = +k.slice(4),
+    n = s.nodes[j]
+  drag = {
+    j,
+    x: e.clientX,
+    y: e.clientY,
+    a: n.x,
+    b: n.y,
+    scale: 540 / editor.box.querySelector('svg').getBoundingClientRect().width
+  }
+}
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return
+  let d = drag,
+    s = editor.state(),
+    dx = e.clientX - d.x,
+    dy = e.clientY - d.y
+  if (!d.moved && Math.hypot(dx, dy) < 6) return
+  if (!d.moved) record(s)
+  d.moved = true
+  s.pick = d.j
+  moveNode(s.nodes[d.j], d.a + dx * d.scale, d.b + dy * d.scale)
+  editor.render()
+})
+window.addEventListener('pointerup', () => (drag = null))
+window.addEventListener('pointercancel', () => (drag = null))

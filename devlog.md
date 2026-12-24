@@ -28,3 +28,5 @@
 > I started the playground with a fixed circuit containing two switches, an XOR gate and a light. The circuit evaluator follows the connections to calculate the output.
 
 > I added controls for placing and deleting parts and connecting wires. Added Undo and Redo for changes to the board. Used AI assistance.
+
+> I added dragging so the parts can be moved around the board. Parts can also be moved with the arrow keys, and an entire drag can be undone in one step.
