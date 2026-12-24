@@ -18,3 +18,5 @@
 > I added OR, NOT, XOR and NAND. The gate lessons show how changing the same inputs can give different outputs. Extended the logic tests to cover the new gates.
 
 > I added three mystery boxes. The reader can change the inputs, look at the output, and guess which gate is hidden inside each box. Used AI assistance. 
+
+> I added puzzles where the reader chooses gates to make a circuit behave as expected. The table compares the circuit's output with the expected output for each input. Used AI assistance for puzzle.
