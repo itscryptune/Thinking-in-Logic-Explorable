@@ -20,3 +20,5 @@
 > I added three mystery boxes. The reader can change the inputs, look at the output, and guess which gate is hidden inside each box. Used AI assistance. 
 
 > I added puzzles where the reader chooses gates to make a circuit behave as expected. The table compares the circuit's output with the expected output for each input. Used AI assistance for puzzle.
+
+> I added a binary counter and a half-adder lesson. XOR gives the sum bit and AND gives the carry bit, so adding 1 and 1 can be shown as 10 in binary.
