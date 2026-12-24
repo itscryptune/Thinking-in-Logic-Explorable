@@ -121,6 +121,20 @@ figure {
   font-size: 13px;
   margin-top: 10px;
 }
+#sStart {
+  padding-top: 16px;
+  border: 0;
+}
+.loop svg {
+  max-width: 530px;
+}
+.loop figure {
+  margin: 12px auto;
+}
+.loop .bar {
+  max-width: 530px;
+  margin: auto;
+}
 svg {
   display: block;
   width: 100%;
