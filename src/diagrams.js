@@ -1,4 +1,4 @@
-import { bits, range } from './logic.js'
+import { op, bits, range } from './logic.js'
 
 const text = (x, y, t, c = '', size = 16) =>
   '<text x="' +
@@ -51,6 +51,17 @@ function lamp(x, y, v, name = 'OUT') {
     }</g>` + text(0, 60, name + ' ' + v, '', 17)
   )
 }
+function gate(x, y, g) {
+  const shape = '<path d="M-40 -33H7A33 33 0 0 1 7 33H-40Z"/>'
+  return group(
+    x,
+    y,
+    '<g class="device">' +
+      shape +
+      '</g>' +
+      text(-4, 5, g, '', 15)
+  )
+}
 function contact(x, y, k, v, live) {
   let color = live ? 'var(--b)' : '#383b3a'
   return group(
@@ -97,4 +108,18 @@ function loop(i, parallel, single = false) {
     ) + text(378, 177, lit ? 'On' : 'Off', '', 18)
   return parallel ? svg(d, 245, 490) : svg(group(0, -44, d), 201, 490)
 }
-export { loop }
+function circuit(i, g, out = op(g, ...bits(i)), label = 'OUT') {
+  let [a, b] = bits(i)
+  return svg(
+    path('M105 60H162V97H211', a) +
+      path('M105 170H162V133H211', b) +
+      path('M280 115H404', out) +
+      sw(66, 60, a) +
+      sw(66, 170, b, 'B') +
+      gate(240, 115, g) +
+      lamp(431, 115, out, label),
+    230,
+    500
+  )
+}
+export { text, path, dot, svg, group, sw, lamp, gate, loop, circuit }

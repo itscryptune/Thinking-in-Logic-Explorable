@@ -12,3 +12,5 @@
 > I moved the switch lesson into its own file. Added a reset button and saved the lesson state in local storage so the switch keeps its setting after a refresh.
 
 > I added a second switch and two ways to connect them. In series both switches need to be closed. In parallel either one can complete the circuit. Used Ai to debug. 
+
+> I added the AND gate and a truth table that fills in as the different switch combinations are tried. Added unit tests for the AND rule. Used AI assistance.
