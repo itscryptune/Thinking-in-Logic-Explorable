@@ -16,3 +16,5 @@
 > I added the AND gate and a truth table that fills in as the different switch combinations are tried. Added unit tests for the AND rule. Used AI assistance.
 
 > I added OR, NOT, XOR and NAND. The gate lessons show how changing the same inputs can give different outputs. Extended the logic tests to cover the new gates.
+
+> I added three mystery boxes. The reader can change the inputs, look at the output, and guess which gate is hidden inside each box. Used AI assistance. 
