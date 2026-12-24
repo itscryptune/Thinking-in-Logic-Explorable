@@ -34,3 +34,5 @@
 > I found a issue with the Reset button and fixed it. Reset now clears the undo and redo history as well as restoring the starting board. Old changes should no longer reappear after a reset.
 
 > I added challenges with expected outputs. The playground checks the circuit against the goal for every input and lets the reader inspect the rows that do not match.
+
+> Added a validator for board data. It checks the parts, positions, wires and input counts and rejects loops in the connections. Added tests for valid and invalid boards.
