@@ -1,12 +1,12 @@
-import { gates, op } from './logic.js'
-import { btn, section, mount, fig, note } from './ui.js'
+import { gates, op, bits, range, half } from './logic.js'
+import { btn, sel, table, section, mount, fig, note } from './ui.js'
 import { text, path, svg, group } from './diagrams.js'
 import { input, pins } from './board.js'
 
 let lab = section(
   10,
   'Make your own circuit',
-  'Click a switch to flip it. Click a right pin, then a left pin to wire them. Click a connected left pin to unplug it. Drag a part by its label or use the arrow keys to move it.'
+  'The first circuit here tells you when A and B differ. Can you change it to light up when they match? Choose <b>A and B match</b> to check your work.<br><br>Click a right pin, then a left pin to join them. Click a connected left pin to unplug it. Drag a part by its label to move it.'
 )
 const demo = () => [
   { g: 'A', x: 70, y: 80, w: [] },
@@ -34,6 +34,20 @@ function evaluate(nodes, i) {
   }
   return nodes.map((_, j) => get(j))
 }
+const goals = [
+  'Free build',
+  'A and B match',
+  'Majority of A, B, C',
+  'Exactly one of A, B, C',
+  'Odd number of A, B, C',
+  'Half adder without XOR',
+  'OR using only NAND'
+]
+function target(t, i) {
+  let [a, b, c] = bits(i, 4),
+    n = a + b + c
+  return [[], [+(a === b)], [+(n >= 2)], [+(n === 1)], [n % 2], half(a, b), [a | b]][t]
+}
 let historyBack = [],
   forward = [],
   drag = null
@@ -55,7 +69,7 @@ function pin(x, y, k, v, name) {
       '"/></g>'
   )
 }
-const start = { nodes: demo(), i: 0, src: null, pick: 2, msg: '' }
+const start = { nodes: demo(), i: 0, src: null, pick: 2, msg: '', goal: 0, table: false }
 let editor = mount(
   lab,
   start,
@@ -64,10 +78,12 @@ let editor = mount(
       vals = evaluate(nodes, s.i),
       wires = '',
       parts = '',
+      lights = [],
       h = Math.max(350, ...nodes.map((n) => n.y + 80))
     nodes.forEach(({ g, x, y, w }, j) => {
       let v = vals[j],
         sel = s.pick === j
+      if (g === 'Light') lights.push(j)
       w.forEach((from, l) => {
         let dy = w.length === 1 ? 0 : l ? 22 : -22
         if (from != null) {
@@ -110,7 +126,39 @@ let editor = mount(
         `<g role="button" tabindex="0" aria-label="${g} ${j + 1}" data-k="node${j}"><rect class="hit" x="-44" y="-36" width="88" height="72" rx="4" fill="${s.src === j ? '#ffda48' : sel ? '#e9f5ef' : 'var(--p)'}" stroke="${sel ? 'var(--b)' : '#333'}" stroke-width="2"/>${text(0, -6, g, '', 19)}${g === 'Light' ? '<circle cy="15" r="14" fill="' + (v ? '#ffda48' : 'white') + '" stroke="#333"/>' : ''}${text(0, 21, v ?? '?', v ? 'var(--b)' : '', 18)}</g>`
       )
     })
+    let idx = nodes.filter((n) => input(n.g)).map((n) => 'ABCD'.indexOf(n.g)),
+      n = Math.max(
+        1,
+        ...idx.map((x) => x + 1),
+        s.goal ? ([2, 3, 4].includes(s.goal) ? 3 : 2) : 1
+      )
+    let cases = range(1 << n).map((i) => i << (4 - n)),
+      outputs = (i) => {
+        let v = evaluate(nodes, i)
+        return lights.map((j) => v[j] ?? '?')
+      }
+    let fail = cases.filter((i) => outputs(i).join() !== target(s.goal, i).join())
+    let restricted =
+      (s.goal === 5 && nodes.some((n) => n.g === 'XOR')) ||
+      (s.goal === 6 && nodes.some((n) => gates.includes(n.g) && n.g !== 'NAND'))
     return (
+      '<div class="controls">' +
+      sel('Challenge', goals, goals[s.goal]) +
+      btn('table', s.table ? 'Hide table' : 'Test & show table', 'primary') +
+      '</div>' +
+      (s.goal
+        ? '<p>' +
+          (s.goal === 5
+            ? 'Use two lights, sum first and carry second.'
+            : 'Use one light.') +
+          ' ' +
+          (s.goal === 3
+            ? 'Three active switches should give 0.'
+            : s.goal === 4
+              ? 'Three active switches should give 1.'
+              : '') +
+          '</p>'
+        : '') +
       '<div class="controls">' +
       ['Switch', ...gates, 'Light'].map((g) => btn('add' + g, '+ ' + g)).join('') +
       '</div>' +
@@ -125,13 +173,42 @@ let editor = mount(
       btn('delete', 'Delete selected') +
       btn('clear', 'Clear') +
       '</div>' +
-      note(s.msg)
+      note(s.msg) +
+      (s.table
+        ? (s.goal
+            ? note(
+                restricted
+                  ? 'Check the allowed gates for this challenge.'
+                  : fail.length
+                    ? fail.length + ' settings still disagree. Click a row to replay it.'
+                    : 'Your circuit works for every input.'
+              )
+            : '') +
+          table(
+            n,
+            [...'ABCD'.slice(0, n), 'Out', ...(s.goal ? ['Goal'] : [])],
+            (i) => [
+              outputs(cases[i]).join('') || '—',
+              ...(s.goal ? [target(s.goal, cases[i]).join('')] : [])
+            ],
+            s.i >> (4 - n)
+          )
+        : '') +
+      '<details><summary>Wiring help</summary>Each gate can feed several others. Connect both inputs of NAND to the same switch to make NOT. Use the arrow keys on a focused component to reposition it. Inputs are assigned A to D. The table includes earlier letters even if removed.</details>'
     )
   },
   (s, k, v) => {
     let ns = s.nodes
     s.msg = ''
-    if (k.startsWith('node')) {
+    if (k === 'Challenge') {
+      s.goal = goals.indexOf(v)
+      s.table = false
+    } else if (k === 'table') s.table = !s.table
+    else if (/^r\d/.test(k))
+      s.i =
+        +k.slice(1) <<
+        (4 - Math.log2(editor.box.querySelectorAll('.table button').length))
+    else if (k.startsWith('node')) {
       s.pick = +k.slice(4)
       let g = ns[s.pick].g
       if (input(g)) s.i ^= 8 >> 'ABCD'.indexOf(g)

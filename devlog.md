@@ -32,3 +32,5 @@
 > I added dragging so the parts can be moved around the board. Parts can also be moved with the arrow keys, and an entire drag can be undone in one step.
 
 > I found a issue with the Reset button and fixed it. Reset now clears the undo and redo history as well as restoring the starting board. Old changes should no longer reappear after a reset.
+
+> I added challenges with expected outputs. The playground checks the circuit against the goal for every input and lets the reader inspect the rows that do not match.
