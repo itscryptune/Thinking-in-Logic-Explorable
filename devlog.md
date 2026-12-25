@@ -38,3 +38,5 @@
 > I added a validator for board data. It checks the parts, positions, wires and input counts and rejects loops in the connections. Added tests for valid and invalid boards.
 
 > I added Save and Load for circuits on the same device. Also added a share link that stores the circuit in the URL so another browser can open it. Also fixed the `package.json` missing dependency.
+
+> I made the local and shared circuit loaders use the same validation. Invalid data leaves the current board unchanged. Movement and validation now use the same coordinate limits.

@@ -1,7 +1,7 @@
 import { gates, op, bits, range, half } from './logic.js'
 import { btn, sel, table, section, mount, fig, note } from './ui.js'
 import { text, path, svg, group } from './diagrams.js'
-import { input, pins, validBoard } from './board.js'
+import { input, pins, parseBoard, moveNode } from './board.js'
 
 let lab = section(
   10,
@@ -288,9 +288,15 @@ let editor = mount(
         } else {
           let data = localStorage.getItem('til-saved-board')
           if (data) {
+            const nodes = parseBoard(data)
+            if (!nodes) {
+              s.msg = 'Saved circuit is invalid. Your board is unchanged.'
+              return
+            }
             record(s)
-            s.nodes = JSON.parse(data)
+            s.nodes = nodes
             s.pick = s.src = null
+            s.msg = 'Saved circuit loaded.'
           } else s.msg = 'No saved circuit yet.'
         }
       } catch {
@@ -307,10 +313,6 @@ let editor = mount(
   },
   { persist: false, onReset: () => { historyBack = []; forward = [] } }
 )
-function moveNode(n, x, y) {
-  n.x = Math.min(473, Math.max(67, x))
-  n.y = Math.min(1200, Math.max(62, y))
-}
 editor.box.addEventListener('keydown', (e) => {
   let k = e.target.dataset.k
   if (k?.startsWith('node') && e.key.startsWith('Arrow')) {
@@ -359,8 +361,8 @@ window.addEventListener('pointercancel', () => (drag = null))
 if (location.hash.startsWith('#board=')) {
   const state = editor.state()
   try {
-    const nodes = JSON.parse(atob(location.hash.slice(7)))
-    if (!validBoard(nodes)) throw new Error('Invalid circuit')
+    const nodes = parseBoard(atob(location.hash.slice(7)))
+    if (!nodes) throw new Error('Invalid circuit')
     record(state)
     state.nodes = nodes
     state.pick = state.src = null

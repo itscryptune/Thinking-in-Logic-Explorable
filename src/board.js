@@ -5,6 +5,11 @@ export function pins(name) {
   if (name === 'NOT' || name === 'Light') return 1
   return 2
 }
+export const bounds = { minX: 67, maxX: 473, minY: 62, maxY: 3000 }
+export function moveNode(node, x, y) {
+  node.x = Math.min(bounds.maxX, Math.max(bounds.minX, x))
+  node.y = Math.min(bounds.maxY, Math.max(bounds.minY, y))
+}
 export function validBoard(nodes) {
   if (!Array.isArray(nodes) || nodes.length > 24) return false
   const switches = new Set()
@@ -15,7 +20,8 @@ export function validBoard(nodes) {
       switches.add(node.g)
     }
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) return false
-    if (node.x < 0 || node.x > 540 || node.y < 0 || node.y > 3000) return false
+    if (node.x < bounds.minX || node.x > bounds.maxX ||
+        node.y < bounds.minY || node.y > bounds.maxY) return false
     if (!Array.isArray(node.w) || node.w.length !== pins(node.g)) return false
     for (const source of node.w) {
       if (source === null) continue
@@ -35,4 +41,13 @@ export function validBoard(nodes) {
     return true
   }
   return nodes.every((_, index) => visit(index))
+}
+
+export function parseBoard(text) {
+  try {
+    const nodes = JSON.parse(text)
+    return validBoard(nodes) ? nodes : null
+  } catch {
+    return null
+  }
 }
