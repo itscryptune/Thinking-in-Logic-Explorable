@@ -1,7 +1,7 @@
 import { gates, op, bits, range, half } from './logic.js'
 import { btn, sel, table, section, mount, fig, note } from './ui.js'
 import { text, path, svg, group } from './diagrams.js'
-import { input, pins } from './board.js'
+import { input, pins, validBoard } from './board.js'
 
 let lab = section(
   10,
@@ -69,7 +69,7 @@ function pin(x, y, k, v, name) {
       '"/></g>'
   )
 }
-const start = { nodes: demo(), i: 0, src: null, pick: 2, msg: '', goal: 0, table: false }
+const start = { nodes: demo(), i: 0, src: null, pick: 2, msg: '', goal: 0, table: false, tools: false }
 let editor = mount(
   lab,
   start,
@@ -172,6 +172,20 @@ let editor = mount(
       '<div class="controls">' +
       btn('delete', 'Delete selected') +
       btn('clear', 'Clear') +
+      btn(
+        'tools',
+        s.tools
+          ? 'Fewer options'
+          : location.protocol === 'file:'
+            ? 'Save or load'
+            : 'Save and share',
+        'link'
+      ) +
+      (s.tools
+        ? btn('save', 'Save') +
+          btn('load', 'Load') +
+          (location.protocol === 'file:' ? '' : btn('share', 'Copy link'))
+        : '') +
       '</div>' +
       note(s.msg) +
       (s.table
@@ -194,13 +208,14 @@ let editor = mount(
             s.i >> (4 - n)
           )
         : '') +
-      '<details><summary>Wiring help</summary>Each gate can feed several others. Connect both inputs of NAND to the same switch to make NOT. Use the arrow keys on a focused component to reposition it. Inputs are assigned A to D. The table includes earlier letters even if removed.</details>'
+      '<details><summary>Wiring help</summary>Each gate can feed several others. Connect both inputs of NAND to the same switch to make NOT. Use the arrow keys on a focused component to reposition it. Inputs are assigned A to D. The table includes earlier letters even if removed. Save keeps a snapshot on this device. Loading a saved circuit replaces the one on the board. Undo brings it back.</details>'
     )
   },
   (s, k, v) => {
     let ns = s.nodes
     s.msg = ''
-    if (k === 'Challenge') {
+    if (k === 'tools') s.tools = !s.tools
+    else if (k === 'Challenge') {
       s.goal = goals.indexOf(v)
       s.table = false
     } else if (k === 'table') s.table = !s.table
@@ -265,6 +280,29 @@ let editor = mount(
         s.nodes = JSON.parse(a.pop())
         s.src = s.pick = null
       }
+    } else if (k === 'save' || k === 'load') {
+      try {
+        if (k === 'save') {
+          localStorage.setItem('til-saved-board', JSON.stringify(ns))
+          s.msg = 'Saved on this device.'
+        } else {
+          let data = localStorage.getItem('til-saved-board')
+          if (data) {
+            record(s)
+            s.nodes = JSON.parse(data)
+            s.pick = s.src = null
+          } else s.msg = 'No saved circuit yet.'
+        }
+      } catch {
+        s.msg = 'Storage unavailable.'
+      }
+    } else if (k === 'share') {
+      let url = location.href.split('#')[0] + '#board=' + btoa(JSON.stringify(ns))
+      navigator.clipboard?.writeText(url).then(
+        () => {},
+        () => prompt('Copy this link', url)
+      ) ?? prompt('Copy this link', url)
+      s.msg = 'Share this link to open the same circuit.'
     }
   },
   { persist: false, onReset: () => { historyBack = []; forward = [] } }
@@ -318,3 +356,22 @@ window.addEventListener('pointermove', (e) => {
 })
 window.addEventListener('pointerup', () => (drag = null))
 window.addEventListener('pointercancel', () => (drag = null))
+if (location.hash.startsWith('#board=')) {
+  const state = editor.state()
+  try {
+    const nodes = JSON.parse(atob(location.hash.slice(7)))
+    if (!validBoard(nodes)) throw new Error('Invalid circuit')
+    record(state)
+    state.nodes = nodes
+    state.pick = state.src = null
+    state.msg = ''
+  } catch {
+    state.msg = 'This link is incomplete or invalid. Your board is unchanged.'
+  }
+  editor.render()
+  lab.scrollIntoView()
+}
+lab.insertAdjacentHTML(
+  'beforeend',
+  '<p>So what does a computer do with 1 + 1? XOR leaves the ones light off. AND turns the twos light on. Read them together and you get 10 in binary, or 2.</p>'
+)

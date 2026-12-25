@@ -35,4 +35,6 @@
 
 > I added challenges with expected outputs. The playground checks the circuit against the goal for every input and lets the reader inspect the rows that do not match.
 
-> Added a validator for board data. It checks the parts, positions, wires and input counts and rejects loops in the connections. Added tests for valid and invalid boards.
+> I added a validator for board data. It checks the parts, positions, wires and input counts and rejects loops in the connections. Added tests for valid and invalid boards.
+
+> I added Save and Load for circuits on the same device. Also added a share link that stores the circuit in the URL so another browser can open it. Also fixed the `package.json` missing dependency.
