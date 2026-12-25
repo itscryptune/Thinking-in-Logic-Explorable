@@ -42,3 +42,5 @@
 > I made the local and shared circuit loaders use the same validation. Invalid data leaves the current board unchanged. Movement and validation now use the same coordinate limits.
 
 > I Moved circuit evaluation into board.js and the drawing code into editor-view.js. This leaves the main playground file to handle editing and user actions. Added a circuit evaluation test.
+
+> I created `README.md`
