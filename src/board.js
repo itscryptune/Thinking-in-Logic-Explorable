@@ -1,4 +1,4 @@
-import { gates } from './logic.js'
+import { gates, op } from './logic.js'
 export const input = (name) => ['A', 'B', 'C', 'D'].includes(name)
 export function pins(name) {
   if (input(name)) return 0
@@ -50,4 +50,25 @@ export function parseBoard(text) {
   } catch {
     return null
   }
+}
+
+export function evaluate(nodes, i) {
+  let memo = {},
+    stack = new Set()
+  function get(j) {
+    if (j == null || stack.has(j)) return null
+    if (j in memo) return memo[j]
+    let { g, w } = nodes[j]
+    stack.add(j)
+    let v = w.map(get)
+    stack.delete(j)
+    return (memo[j] = input(g)
+      ? (i >> (3 - 'ABCD'.indexOf(g))) & 1
+      : v.includes(null)
+        ? null
+        : g === 'Light'
+          ? v[0]
+          : op(g, ...v))
+  }
+  return nodes.map((_, j) => get(j))
 }

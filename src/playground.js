@@ -1,7 +1,7 @@
-import { gates, op, bits, range, half } from './logic.js'
+import { gates, bits, range, half } from './logic.js'
 import { btn, sel, table, section, mount, fig, note } from './ui.js'
-import { text, path, svg, group } from './diagrams.js'
-import { input, pins, parseBoard, moveNode } from './board.js'
+import { drawBoard } from './editor-view.js'
+import { input, pins, parseBoard, moveNode, evaluate } from './board.js'
 
 let lab = section(
   10,
@@ -14,26 +14,6 @@ const demo = () => [
   { g: 'XOR', x: 270, y: 150, w: [0, 1] },
   { g: 'Light', x: 462, y: 150, w: [2] }
 ]
-function evaluate(nodes, i) {
-  let memo = {},
-    stack = new Set()
-  function get(j) {
-    if (j == null || stack.has(j)) return null
-    if (j in memo) return memo[j]
-    let { g, w } = nodes[j]
-    stack.add(j)
-    let v = w.map(get)
-    stack.delete(j)
-    return (memo[j] = input(g)
-      ? (i >> (3 - 'ABCD'.indexOf(g))) & 1
-      : v.includes(null)
-        ? null
-        : g === 'Light'
-          ? v[0]
-          : op(g, ...v))
-  }
-  return nodes.map((_, j) => get(j))
-}
 const goals = [
   'Free build',
   'A and B match',
@@ -56,76 +36,12 @@ function record(s) {
   if (historyBack.length > 60) historyBack.shift()
   forward = []
 }
-function pin(x, y, k, v, name) {
-  return group(
-    x,
-    y,
-    '<g role="button" tabindex="0" aria-label="' +
-      name +
-      '" data-k="' +
-      k +
-      '"><circle class="hit" r="20" fill="transparent"/><circle r="8" stroke="var(--i)" stroke-width="2" fill="' +
-      (v == null ? 'white' : v ? 'var(--b)' : '#999') +
-      '"/></g>'
-  )
-}
 const start = { nodes: demo(), i: 0, src: null, pick: 2, msg: '', goal: 0, table: false, tools: false }
 let editor = mount(
   lab,
   start,
   (s) => {
-    let nodes = s.nodes,
-      vals = evaluate(nodes, s.i),
-      wires = '',
-      parts = '',
-      lights = [],
-      h = Math.max(350, ...nodes.map((n) => n.y + 80))
-    nodes.forEach(({ g, x, y, w }, j) => {
-      let v = vals[j],
-        sel = s.pick === j
-      if (g === 'Light') lights.push(j)
-      w.forEach((from, l) => {
-        let dy = w.length === 1 ? 0 : l ? 22 : -22
-        if (from != null) {
-          let a = nodes[from],
-            u = a.x + 55,
-            b = x - 55
-          wires += path(
-            'M' +
-              u +
-              ' ' +
-              a.y +
-              'C' +
-              (u + 65) +
-              ' ' +
-              a.y +
-              ' ' +
-              (b - 65) +
-              ' ' +
-              (y + dy) +
-              ' ' +
-              b +
-              ' ' +
-              (y + dy),
-            vals[from]
-          )
-        }
-        parts += pin(
-          x - 55,
-          y + dy,
-          'in' + j + '-' + l,
-          vals[from],
-          'Input ' + (l + 1) + ' of ' + g + ' ' + (j + 1)
-        )
-      })
-      if (g !== 'Light')
-        parts += pin(x + 55, y, 'out' + j, v, 'Connect from ' + g + ' ' + (j + 1))
-      parts += group(
-        x,
-        y,
-        `<g role="button" tabindex="0" aria-label="${g} ${j + 1}" data-k="node${j}"><rect class="hit" x="-44" y="-36" width="88" height="72" rx="4" fill="${s.src === j ? '#ffda48' : sel ? '#e9f5ef' : 'var(--p)'}" stroke="${sel ? 'var(--b)' : '#333'}" stroke-width="2"/>${text(0, -6, g, '', 19)}${g === 'Light' ? '<circle cy="15" r="14" fill="' + (v ? '#ffda48' : 'white') + '" stroke="#333"/>' : ''}${text(0, 21, v ?? '?', v ? 'var(--b)' : '', 18)}</g>`
-      )
-    })
+    const { nodes, lights, drawing } = drawBoard(s)
     let idx = nodes.filter((n) => input(n.g)).map((n) => 'ABCD'.indexOf(n.g)),
       n = Math.max(
         1,
@@ -163,7 +79,7 @@ let editor = mount(
       ['Switch', ...gates, 'Light'].map((g) => btn('add' + g, '+ ' + g)).join('') +
       '</div>' +
       fig(
-        svg(wires + parts, h, 540),
+        drawing,
         s.src != null
           ? 'Choose an input pin.'
           : 'Click a switch to flip it. A ? means a wire is missing.',

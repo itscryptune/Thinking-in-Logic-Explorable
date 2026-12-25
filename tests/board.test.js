@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validBoard, parseBoard, moveNode, bounds } from '../src/board.js'
+import { validBoard, parseBoard, moveNode, bounds, evaluate } from '../src/board.js'
 const node = (g, w) => ({ g, w, x: 90, y: 80 })
 test('accept a complete board and an unfinished board', () => {
   assert.equal(validBoard([node('A', []), node('NOT', [0]), node('Light', [1])]), true)
@@ -37,4 +37,11 @@ test('movement and validation agree', () => {
   moveNode(part, 9000, -100)
   assert.deepEqual([part.x, part.y], [bounds.maxX, bounds.minY])
   assert.equal(validBoard([part]), true)
+})
+
+test('evaluate a wired XOR and missing input', () => {
+  const board = [node('A', []), node('B', []), node('XOR', [0, 1]), node('Light', [2])]
+  assert.deepEqual([0, 4, 8, 12].map(i => evaluate(board, i)[3]), [0, 1, 1, 0])
+  board[2].w[1] = null
+  assert.equal(evaluate(board, 8)[3], null)
 })
